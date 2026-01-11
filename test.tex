@@ -1,0 +1,14 @@
+\documentclass[10pt]{article}
+\usepackage{fontspec} % required
+\usepackage{smoosh} % our package (and fitlines.lua in same folder)
+
+\begin{document}
+
+\noindent Normal linewidth is \the\linewidth.
+
+\measureandshow{This is a test paragraph with several words. It should wrap to multiple lines when the \verb|\linewidth| is not wide. We will measure how many lines this makes, and report widths.}
+
+% Try a longer paragraph to get more lines
+\measureandshow{Another paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.}
+
+\end{document}

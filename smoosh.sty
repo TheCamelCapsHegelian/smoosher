@@ -1,0 +1,107 @@
+% smoosh.sty -- Step A wrapper for Lua backend
+% what is a wrapper?
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{smoosh}[2025/12/10 v0.01 smoosh Step A]
+
+\RequirePackage{luacode} % safe Lua embedding
+\RequirePackage{expl3}   % we'll use token names reliably
+\RequirePackage{etoolbox}
+%can i get a brief summary of each of these packages?
+
+% Load Lua file
+\begin{luacode*}
+smoosh = require("smoosh")
+\end{luacode*}
+
+% Helper macro: typeset a paragraph into box register 255 for inspection
+% Usage: \smoosh@measurebox{<text>}
+\newcommand{\h@measurebox}[1]{%
+  % Put text into box255 with the current \linewidth as hsize
+  % box255 or register 255, is this ANYTHING like "a register" in the
+  % turing sense? Like, is it a sort of low level (for the langauge)
+  % storage location for data? What are the characteristics of a box
+  % in tex?
+  \setbox255=\vbox{%
+    \hsize=\linewidth
+    \noindent
+    #1\par
+  }%
+  % call Lua to inspect box 255
+  \directlua{smoosh.inspect_box(255)}%
+}
+
+% gpt said: "Read results macros (TeX side convenience)" what is the convenience?
+% what are dims/macros?? What is the syntax of these? What are they doing here?
+\newcommand{\smooshNumLines}{\smoosh@numlines}
+% these are getting ! Undefined control sequence. in the output log:
+%! Missing number, treated as zero.
+%<to be read again> 
+%                   s
+%l.12 ...eniam, quis nostrud exercitation ullamco.}
+%                                                  
+%! Undefined control sequence.
+%\smooshLastWidth ->\dimexpr \smoosh@lastwidthsp 
+%                                                sp\relax 
+%l.12 ...eniam, quis nostrud exercitation ullamco.}
+%                                                  
+%! Missing number, treated as zero.
+%<to be read again> 
+%                   s
+%l.12 ...eniam, quis nostrud exercitation ullamco.}
+%                                                  
+%! Undefined control sequence.
+%\smooshWidthList ->\smoosh@widthslist 
+%                                      
+%l.12 ...eniam, quis nostrud exercitation ullamco.}
+%                                                 
+%
+%[1{C:/Users/WesleyBatoha/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}]
+%(./test.aux))
+%(see the transcript file for additional information)
+% 406 words of node memory still in use:
+%   3 hlist, 1 vlist, 1 rule, 2 glue, 3 kern, 1 glyph, 4 attribute, 48 glue_spec
+%, 4 attribute_list, 1 write nodes
+%   avail lists: 2:46,3:20,4:3,5:30,6:10,7:1160,9:40,10:2,11:52
+%<c:/users/wesleybatoha/appdata/local/programs/miktex/fonts/opentype/public/lm/l
+%mmono10-regular.otf><c:/users/wesleybatoha/appdata/local/programs/miktex/fonts/
+%opentype/public/lm/lmroman10-regular.otf>
+%Output written on test.pdf (1 page, 12096 bytes).
+%SyncTeX written on test.synctex.gz.
+%Transcript written on test.log.
+\newcommand{\smooshWidthList}{\smoosh@widthslist}
+\newcommand{\smooshMaxWidth}{\dimexpr\smoosh@maxwidthsp sp\relax}
+\newcommand{\smooshLastWidth}{\dimexpr\smoosh@lastwidthsp sp\relax}
+
+% Wrapper user macro: measure and print debug info
+\newcommand{\measureandshow}[1]{%
+  \par\noindent
+  \smoosh@measurebox{#1}%
+  Lines: \smooshNumLines; Max width: \the\smooshMaxWidth; Last width: \the\smooshLastWidth\par
+  Widths list (sp): \smooshWidthList\par
+}
+
+%x.sty)...grams/MiKTeX/tex/luatex/lualibs/lualibs-basic-merged.lua:391: error lo
+%ading module smoosh from file ./smoosh.lua:
+%	./smoosh.lua:3: function arguments expected near 'box'
+%stack traceback:
+%	[C]: in local 'f'
+%	...grams/MiKTeX/tex/luatex/lualibs/lualibs-basic-merged.lua:391: in local 'loo
+%kup'
+%	...grams/MiKTeX/tex/luatex/lualibs/lualibs-basic-merged.lua:429: in function <
+%...grams/MiKTeX/tex/luatex/lualibs/lualibs-basic-merged.lua:419>
+%	[C]: in function 'require'
+%	[\directlua]:1: in main chunk.
+%\luacode@dbg@exec ...code@maybe@printdbg {#1} #1 }
+%                                                  
+%l.15 \end{luacode*}
+%
+%                    
+%) (./test.aux)
+%! Undefined control sequence.
+%\measureandshow ...r \noindent \smoosh@measurebox 
+%                                                  {#1}Lines: \smooshNumLines...
+%
+%l.9 ... many lines this makes, and report widths.}
+
+\endinput
